@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Code Vault Roadmap</title>
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="editor-panel">
+      <h2>📝 New Node</h2>
+      <input
+        type="text"
+        id="titleInput"
+        placeholder="Snippet Title (e.g., 1. Server Setup)"
+      />
+      <textarea
+        id="contentInput"
+        style="flex-grow: 1"
+        placeholder="Paste code here..."
+      ></textarea>
+      <button onclick="saveSnippet()">Save Node</button>
+      <div id="status"></div>
+    </div>
+
+    <div class="map-panel">
+      <h2>🗺️ Project Map</h2>
+      <div id="snippetList"></div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

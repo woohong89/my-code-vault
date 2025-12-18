@@ -1,0 +1,72 @@
+{
+  "projectName": "Stock Analyzer",
+  "description": "A tool to analyze stock market data and visualize trends",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Initialize Project",
+      "snippet": "snippets/setup/1--initialize-project.txt",
+      "completed": false,
+      "notes": "Set up Node.js project"
+    },
+    {
+      "id": 2,
+      "title": "Install Dependencies",
+      "snippet": "snippets/setup/2----install-server.txt",
+      "completed": false,
+      "notes": "Install Express and other required packages"
+    },
+    {
+      "id": 3,
+      "title": "Set Up Server",
+      "snippet": "snippets/templates/3---server-boilerplate.txt",
+      "completed": false,
+      "notes": "Create basic server structure"
+    },
+    {
+      "id": 4,
+      "title": "Fetch Stock Data API",
+      "snippet": null,
+      "completed": false,
+      "notes": "Use Alpha Vantage or Yahoo Finance API to get stock data"
+    },
+    {
+      "id": 5,
+      "title": "Parse and Store Data",
+      "snippet": null,
+      "completed": false,
+      "notes": "Process API response and store in database or JSON"
+    },
+    {
+      "id": 6,
+      "title": "Create Data Visualization",
+      "snippet": null,
+      "completed": false,
+      "notes": "Use Chart.js or D3.js to display stock trends"
+    },
+    {
+      "id": 7,
+      "title": "Add Search Functionality",
+      "snippet": null,
+      "completed": false,
+      "notes": "Allow users to search for different stock symbols"
+    },
+    {
+      "id": 8,
+      "title": "Build Dashboard UI",
+      "snippet": "snippets/templates/html-boiler.txt",
+      "completed": false,
+      "notes": "Create clean dashboard interface"
+    },
+    {
+      "id": 9,
+      "title": "Add Analytics Features",
+      "snippet": null,
+      "completed": false,
+      "notes": "Calculate moving averages, RSI, other indicators"
+    }
+  ],
+  "tags": ["finance", "stock-market", "data-visualization", "api"],
+  "status": "planning",
+  "dateCreated": "2025-12-18T10:00:00Z"
+}

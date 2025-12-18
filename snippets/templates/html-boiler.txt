@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Code Vault</title>
+    <style>
+      /* Dark Theme Styles to match VS Code */
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #1e1e1e;
+        color: #d4d4d4;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      h2 {
+        margin-top: 0;
+        color: #569cd6;
+      }
+
+      input,
+      textarea {
+        background-color: #3c3c3c;
+        border: 1px solid #3c3c3c;
+        color: white;
+        padding: 10px;
+        border-radius: 4px;
+        font-size: 14px;
+        outline: none;
+      }
+
+      input:focus,
+      textarea:focus {
+        border: 1px solid #007acc;
+      }
+
+      button {
+        background-color: #0e639c;
+        color: white;
+        border: none;
+        padding: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        border-radius: 2px;
+      }
+
+      button:hover {
+        background-color: #1177bb;
+      }
+
+      /* Message area for success/error */
+      #status {
+        font-size: 12px;
+        height: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Code Vault</h2>
+
+    <input
+      type="text"
+      id="titleInput"
+      placeholder="Snippet Title (e.g. Flexbox Center)"
+    />
+
+    <textarea
+      id="contentInput"
+      rows="10"
+      placeholder="Paste your code or notes here..."
+    ></textarea>
+
+    <button onclick="saveSnippet()">Save to Vault</button>
+    <div id="status"></div>
+
+    <script>
+      // This script runs in the BROWSER (The Client)
+      async function saveSnippet() {
+        const title = document.getElementById('titleInput').value;
+        const content = document.getElementById('contentInput').value;
+        const statusDiv = document.getElementById('status');
+
+        if (!title || !content) {
+          statusDiv.innerText = '⚠️ Please fill in both fields.';
+          statusDiv.style.color = 'orange';
+          return;
+        }
+
+        // This is the "Magic" that talks to your server.js
+        try {
+          const response = await fetch('/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, content }),
+          });
+
+          if (response.ok) {
+            statusDiv.innerText = '✅ Saved successfully!';
+            statusDiv.style.color = '#4ec9b0';
+            // Clear the inputs
+            document.getElementById('titleInput').value = '';
+            document.getElementById('contentInput').value = '';
+          } else {
+            throw new Error('Server error');
+          }
+        } catch (error) {
+          statusDiv.innerText = '❌ Error saving snippet.';
+          statusDiv.style.color = 'red';
+        }
+      }
+    </script>
+  </body>
+</html>

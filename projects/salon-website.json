@@ -1,0 +1,65 @@
+{
+  "projectName": "Salon Website",
+  "description": "A beautiful website for a hair salon with booking functionality",
+  "steps": [
+    {
+      "id": 1,
+      "title": "Initialize Project",
+      "snippet": "snippets/setup/1--initialize-project.txt",
+      "completed": false,
+      "notes": "Create package.json with npm init"
+    },
+    {
+      "id": 2,
+      "title": "Install Express Server",
+      "snippet": "snippets/setup/2----install-server.txt",
+      "completed": false,
+      "notes": "Install express framework for backend"
+    },
+    {
+      "id": 3,
+      "title": "Create Server Boilerplate",
+      "snippet": "snippets/templates/3---server-boilerplate.txt",
+      "completed": false,
+      "notes": "Set up basic Express server structure"
+    },
+    {
+      "id": 4,
+      "title": "Create HTML Structure",
+      "snippet": "snippets/templates/html-boiler.txt",
+      "completed": false,
+      "notes": "Use HTML boilerplate for the main page"
+    },
+    {
+      "id": 5,
+      "title": "Add Salon Services Section",
+      "snippet": null,
+      "completed": false,
+      "notes": "Create a section showcasing haircuts, coloring, styling services"
+    },
+    {
+      "id": 6,
+      "title": "Build Booking Form",
+      "snippet": null,
+      "completed": false,
+      "notes": "Add appointment booking form with date picker"
+    },
+    {
+      "id": 7,
+      "title": "Style with CSS",
+      "snippet": null,
+      "completed": false,
+      "notes": "Apply modern, elegant styling for salon theme"
+    },
+    {
+      "id": 8,
+      "title": "Test and Deploy",
+      "snippet": null,
+      "completed": false,
+      "notes": "Test all features and deploy to hosting"
+    }
+  ],
+  "tags": ["website", "salon", "business", "booking"],
+  "status": "planning",
+  "dateCreated": "2025-12-18T10:00:00Z"
+}

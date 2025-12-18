@@ -1,0 +1,24 @@
+snippet-map/
+│
+├── projects/
+│   ├── salon-website.json
+│   ├── stock-analyzer.json
+│   └── js-practice.json
+│
+├── snippets/
+│   ├── fetch/
+│   │   ├── fetchBasic.js
+│   │   └── fetchWithError.js
+│   │
+│   ├── ui/
+│   │   ├── modal.js
+│   │   └── table.js
+│   │
+│   └── utils/
+│       ├── formatDate.js
+│       └── debounce.js
+│
+├── snippet-schema.json
+├── index.html
+├── app.js
+└── styles.css
