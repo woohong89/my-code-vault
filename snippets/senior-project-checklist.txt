@@ -1,0 +1,20 @@
+# 1. Create Folder
+mkdir my-new-project
+cd my-new-project
+
+# 2. Initialize Node.js
+npm init -y
+
+# 3. Install Standard Tools
+npm install express
+npm install nodemon --save-dev
+
+# 4. Create File Structure
+mkdir public
+touch server.js
+touch public/index.html
+touch public/styles.css
+touch public/script.js
+
+# 5. Add .gitignore
+echo "node_modules/" > .gitignore

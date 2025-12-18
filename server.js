@@ -4,14 +4,25 @@ const path = require('path');
 const app = express();
 const PORT = 3000;
 
-// Helper function to recursively get all files in a directory
+// --- CONFIGURATION ---
+const roadmapPath = path.join(__dirname, 'roadmap.json');
+
+// --- HELPER FUNCTIONS ---
+
+// Recursive function to get all files
 function getAllFiles(dirPath, arrayOfFiles = [], relativePath = '') {
+  if (!fs.existsSync(dirPath)) return [];
+
   const files = fs.readdirSync(dirPath);
 
   files.forEach((file) => {
     const fullPath = path.join(dirPath, file);
     if (fs.statSync(fullPath).isDirectory()) {
-      arrayOfFiles = getAllFiles(fullPath, arrayOfFiles, path.join(relativePath, file));
+      arrayOfFiles = getAllFiles(
+        fullPath,
+        arrayOfFiles,
+        path.join(relativePath, file)
+      );
     } else {
       arrayOfFiles.push(path.join(relativePath, file));
     }
@@ -20,90 +31,106 @@ function getAllFiles(dirPath, arrayOfFiles = [], relativePath = '') {
   return arrayOfFiles;
 }
 
-// Helper function to search for a file across subdirectories
+// Helper to find a file even in subfolders
 function findFileInSnippets(filename) {
+  // Decode the filename just in case URL characters are stuck in there
+  filename = decodeURIComponent(filename);
+
   const snippetsPath = path.join(__dirname, 'snippets');
+  if (!fs.existsSync(snippetsPath)) return null;
+
   const allFiles = getAllFiles(snippetsPath);
 
   for (const file of allFiles) {
-    if (path.basename(file) === filename || file === filename) {
+    // Check for match (handles windows/mac slashes)
+    if (
+      file === filename ||
+      file.endsWith(path.sep + filename) ||
+      file === filename.replace(/\//g, path.sep)
+    ) {
       return path.join(snippetsPath, file);
     }
   }
   return null;
 }
 
-// 1. Setup the "Mailroom" to understand incoming data
-// This line allows the server to read JSON data (text) sent from the website
+// --- MIDDLEWARE ---
 app.use(express.json());
-
-// 2. Serve the Website (The Face)
-// This tells the server: "If anyone asks, show them the files in the 'public' folder"
 app.use(express.static('public'));
 
-// 3. The "Save" Command (The Logic)
-// When the website sends a message to '/save', do this:
-app.post('/save', (req, res) => {
-  // Get the title, content, and optional category
-  const { title, content, category } = req.body;
+// --- ROUTES ---
 
-  // Create a safe filename (replace spaces with dashes)
+// 1. SAVE SNIPPET
+app.post('/save', (req, res) => {
+  const { title, content, category } = req.body;
   const safeTitle = title.replace(/[^a-z0-9]/gi, '-').toLowerCase();
   const filename = `${safeTitle}.txt`;
 
-  // Define where to save it (in a 'snippets' folder or subfolder)
   let folderPath = path.join(__dirname, 'snippets');
-
-  // If category is provided, save to that subfolder
   if (category) {
     folderPath = path.join(folderPath, category);
   }
 
   const filePath = path.join(folderPath, filename);
 
-  // Check if the folder exists, if not, create it!
   if (!fs.existsSync(folderPath)) {
     fs.mkdirSync(folderPath, { recursive: true });
   }
 
-  // Write the file to your computer
   fs.writeFile(filePath, content, (err) => {
     if (err) {
       console.error('Error saving file:', err);
       res.status(500).send('Failed to save');
     } else {
-      console.log(`Saved new snippet: ${category ? category + '/' : ''}${filename}`);
+      console.log(`Saved: ${filename}`);
       res.send('Snippet saved successfully!');
     }
   });
 });
 
-// NEW: The "Get Inventory" Command (Updated for nested structure)
-// When the website asks for '/snippets', list all the files recursively
+// 2. LIST FILES
 app.get('/snippets', (req, res) => {
   const folderPath = path.join(__dirname, 'snippets');
-
-  // Check if folder exists
-  if (!fs.existsSync(folderPath)) {
-    return res.json([]); // Return empty list if no folder
-  }
-
   try {
-    // Get all files recursively with their relative paths
     const files = getAllFiles(folderPath);
-    // Send the list of file paths back to the website
     res.json(files);
   } catch (err) {
-    console.error('Error reading snippets:', err);
-    res.status(500).send('Unable to scan directory');
+    console.error(err);
+    res.json([]);
   }
 });
 
-// NEW: Read a specific file (Updated to search recursively)
-app.get('/snippets/:filename(*)', (req, res) => {
-  const filename = req.params.filename;
+// 3. ROADMAP (PLAYLIST) - SAVE ORDER
+app.post('/roadmap', (req, res) => {
+  const newOrder = req.body;
+  fs.writeFile(roadmapPath, JSON.stringify(newOrder, null, 2), (err) => {
+    if (err) {
+      console.error('Error saving roadmap:', err);
+      return res.status(500).send('Error saving roadmap');
+    }
+    res.send('Roadmap updated');
+  });
+});
 
-  // Try to find the file in the snippets directory or subdirectories
+// 4. ROADMAP (PLAYLIST) - GET ORDER
+app.get('/roadmap', (req, res) => {
+  if (fs.existsSync(roadmapPath)) {
+    fs.readFile(roadmapPath, 'utf8', (err, data) => {
+      if (err) return res.json([]);
+      try {
+        res.json(JSON.parse(data));
+      } catch (e) {
+        res.json([]);
+      }
+    });
+  } else {
+    res.json([]);
+  }
+});
+
+// 5. READ FILE (Using Bulletproof Regex)
+app.get(/^\/snippets\/(.+)/, (req, res) => {
+  const filename = req.params[0];
   const filepath = findFileInSnippets(filename);
 
   if (!filepath || !fs.existsSync(filepath)) {
@@ -111,59 +138,31 @@ app.get('/snippets/:filename(*)', (req, res) => {
   }
 
   fs.readFile(filepath, 'utf8', (err, data) => {
-    if (err) {
-      console.error('Error reading file:', err);
-      return res.status(500).send('Error reading file');
-    }
+    if (err) return res.status(500).send('Error reading file');
     res.send(data);
   });
 });
 
-// NEW: Get all project roadmaps
-app.get('/projects', (req, res) => {
-  const folderPath = path.join(__dirname, 'projects');
+// 6. DELETE FILE (Using Bulletproof Regex)
+app.delete(/^\/snippets\/(.+)/, (req, res) => {
+  const filename = req.params[0];
+  const filepath = findFileInSnippets(filename);
 
-  // Check if folder exists
-  if (!fs.existsSync(folderPath)) {
-    return res.json([]); // Return empty list if no folder
+  if (!filepath) {
+    return res.status(404).send('File not found to delete');
   }
 
-  fs.readdir(folderPath, (err, files) => {
+  fs.unlink(filepath, (err) => {
     if (err) {
-      console.error('Error reading projects:', err);
-      return res.status(500).send('Unable to scan projects directory');
+      console.error('Error deleting file:', err);
+      return res.status(500).send('Could not delete file');
     }
-    // Filter only JSON files
-    const jsonFiles = files.filter(file => file.endsWith('.json'));
-    res.json(jsonFiles);
+    console.log(`🗑️ Deleted: ${filename}`);
+    res.send('File deleted successfully');
   });
 });
 
-// NEW: Read a specific project file
-app.get('/projects/:filename', (req, res) => {
-  const filepath = path.join(__dirname, 'projects', req.params.filename);
-
-  if (!fs.existsSync(filepath)) {
-    return res.status(404).send('Project not found');
-  }
-
-  fs.readFile(filepath, 'utf8', (err, data) => {
-    if (err) {
-      console.error('Error reading project file:', err);
-      return res.status(500).send('Error reading project file');
-    }
-    try {
-      const jsonData = JSON.parse(data);
-      res.json(jsonData);
-    } catch (parseErr) {
-      console.error('Error parsing JSON:', parseErr);
-      res.status(500).send('Error parsing project file');
-    }
-  });
-});
-
-// 4. Open for Business
+// START SERVER
 app.listen(PORT, () => {
   console.log(`✅ Code Vault is running at http://localhost:${PORT}`);
 });
-``;
